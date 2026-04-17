@@ -1,0 +1,9 @@
+2026.3.17
+b = np.random.randn(3)#生成随机浮点数，一维数组
+
+2026.4.14
+final_linear梯度范数爆炸
+将AdamW的lr从1e-3降为1e-4final_linear的梯度范数不再爆炸。
+
+2026.4.17
+用reshape()显存直接炸了……不得不上Gradient Accumulation和FlashAttention了

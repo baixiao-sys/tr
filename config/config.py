@@ -1,0 +1,13 @@
+vocab_size = 50257
+epochs = 10
+d_model = 16
+n_heads = 2
+d_ff = 64
+num_blocks = 2
+batch_size = 2
+seq_len = 8
+max_len = 128
+#load_path = "../numpy_version/model.npz"
+file_path = "../prepare/红楼梦.txt"
+save_path = "best_model.pth"
+gradient_accumulation_steps = 4

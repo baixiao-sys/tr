@@ -1,0 +1,9 @@
+*.txt
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+*.log
+*.err
