@@ -1,10 +1,7 @@
 import torch
 
-from config.config import vocab_size
-
-
+#字符级分词
 def load_text_data(file_path, seq_len=128):
-    # 1. 读取文本
     with open(file_path, "r", encoding="utf-8") as f:
         text = f.read()
 
@@ -27,5 +24,7 @@ def load_text_data(file_path, seq_len=128):
     input_ids = torch.tensor(input_ids, dtype=torch.long)
     target_ids = torch.tensor(target_ids, dtype=torch.long)
 
-    print(f"数据加载完成！样本数: {len(input_ids)}, 序列长度: {seq_len}")
-    return input_ids, target_ids,char2idx, idx2char
+    print(f"数据加载完成 样本数: {len(input_ids)}, 序列长度: {seq_len}")
+    return input_ids, target_ids,char2idx, idx2char,vocab_size
+
+#BPE

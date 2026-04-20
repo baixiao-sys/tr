@@ -6,7 +6,7 @@ from config.config import *
 
 model = DecoderOnly(d_model, n_heads, d_ff, num_blocks, vocab_size)
 
-model.load_weight(load_path)
+model.load_weight(save_path)
 
 sampler = GreedySampler()
 generator = Generator(sampler)

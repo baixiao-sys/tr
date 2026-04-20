@@ -3,8 +3,6 @@ from numpy_version import model as model
 from numpy_version.tr_base import cross_entropy, AdamW
 from config.config import *
 
-from prepare.prepare_num import load_data
-
 #Model = model.Model
 Model = model.DecoderOnly
 min_loss = float("inf")

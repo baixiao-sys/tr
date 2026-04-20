@@ -93,7 +93,7 @@ class MultiHeadAttention(nn.Module):
         RoPE实现by torch
         """
 
-    def forward(self,q,k,v,mask):
+    def forward(self,q,k,v,mask,return_attn = False):
         batch_size,seq_len = q.shape[:2]#shape返回tuple
         q = self.Wq(q)
         k = self.Wk(k)
@@ -108,6 +108,19 @@ class MultiHeadAttention(nn.Module):
         """
         cos,sin = self.rope(q)
         q,k = self.rope.apply_rope(q,k,cos,sin)
+
+        """
+        手动注意力
+        """
+        if return_attn:
+            attn = q @ k.transpose(-1, -2) / (k.size(-1) ** 0.5)
+            _mask = torch.tril(torch.ones(seq_len, seq_len, dtype=torch.bool, device=q.device))
+            attn_score = attn.masked_fill(~_mask, float("-inf"))
+            attn_weight = F.softmax(attn_score, dim=-1)
+            attn_output = attn_weight @ v
+            attn_output = attn_output.transpose(1, 2).contiguous().view(batch_size, -1, self.d_model)
+            output = self.Wo(attn_output)
+            return output, attn_weight
 
         attn = F.scaled_dot_product_attention(q, k, v,attn_mask=mask,is_causal=True)
 
@@ -149,41 +162,14 @@ class Transformer_Block_PreLN(nn.Module):
 
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self,input,mask=None):
-        # 注意力
-        input = input + self.dropout(self.attn(self.norm1(input), self.norm1(input), self.norm1(input), mask))
-        #ffn
+    def forward(self,input,mask=None,return_attn=False):
+
+        if return_attn:
+            attn_out,attn_weight = self.attn(self.norm1(input), self.norm1(input), self.norm1(input), mask,return_attn)
+            input = self.dropout(attn_out) + input
+            input = input + self.dropout(self.ffn(self.norm2(input)))
+            return input,attn_weight
+        attn_out = self.dropout(self.attn(self.norm1(input), self.norm1(input), self.norm1(input), mask))
+        input = input + attn_out
         input = input + self.dropout(self.ffn(self.norm2(input)))
         return input
-
-
-"""
-if __name__ == "__main__":
-    # 超参数
-    vocab_size = 10000
-    d_model = 512
-    n_head = 8
-    d_ff = 2048
-    batch_size = 2
-    seq_len_test = 32
-
-    # 初始化模块
-    emb = EmbPos(vocab_size, d_model)
-    attn = MultiHeadAttention(d_model, n_head)
-    transformer_block = Transformer_Block_PreLN(d_model, n_head, d_ff)
-
-    # 生成测试输入
-    token_ids = torch.randint(0, vocab_size, (batch_size, seq_len_test))
-    mask = None  # 可测试mask: mask = torch.ones(batch_size, n_head, seq_len_test, seq_len_test)
-
-    # 前向传播
-    token_emb = emb(token_ids)
-    attn_out = attn(token_emb, token_emb, token_emb, mask)
-    block_out = transformer_block(token_emb, mask)
-
-    # 验证输出形状
-    assert token_emb.shape == (batch_size, seq_len_test, d_model)
-    assert attn_out.shape == (batch_size, seq_len_test, d_model)
-    assert block_out.shape == (batch_size, seq_len_test, d_model)
-    print("✅ 所有模块前向传播正常，形状验证通过！")
-"""
